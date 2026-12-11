@@ -1,0 +1,111 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Sellora integration permissions for the reseller portal.
+ *
+ * Additive only. Seeds integrations.sellora.view / manage and assigns manage
+ * (and view) to the RESELLER owner role by default.
+ */
+return new class extends Migration
+{
+    /**
+     * @var list<array{0: string, 1: string, 2: string, 3: string, 4: string}>
+     */
+    private array $permissions = [
+        ['RESELLER', 'Integrations', 'Sellora', 'View Sellora Integration', 'integrations.sellora.view'],
+        ['RESELLER', 'Integrations', 'Sellora', 'Manage Sellora Integration', 'integrations.sellora.manage'],
+    ];
+
+    /**
+     * @var array<string, list<string>>
+     */
+    private array $roleSlugsByPortal = [
+        'RESELLER' => ['owner'],
+    ];
+
+    public function up(): void
+    {
+        $now = now();
+
+        foreach ($this->permissions as [$portalCode, $module, $group, $name, $slug]) {
+            $portalId = DB::table('portals')->where('code', $portalCode)->value('id');
+
+            if (! $portalId) {
+                continue;
+            }
+
+            $existingId = DB::table('permissions')
+                ->where('portal_id', $portalId)
+                ->where('slug', $slug)
+                ->whereNull('deleted_at')
+                ->value('id');
+
+            if ($existingId) {
+                $permissionId = (int) $existingId;
+            } else {
+                $maxSort = (int) DB::table('permissions')
+                    ->where('portal_id', $portalId)
+                    ->max('sort_order');
+
+                $permissionId = (int) DB::table('permissions')->insertGetId([
+                    'uuid' => strtoupper(Str::random(10)),
+                    'portal_id' => $portalId,
+                    'module' => $module,
+                    'group' => $group,
+                    'name' => $name,
+                    'slug' => $slug,
+                    'description' => null,
+                    'sort_order' => $maxSort + 10,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            foreach ($this->roleSlugsByPortal[$portalCode] ?? [] as $roleSlug) {
+                $roleId = DB::table('roles')
+                    ->where('portal_id', $portalId)
+                    ->where('slug', $roleSlug)
+                    ->whereNull('deleted_at')
+                    ->value('id');
+
+                if (! $roleId) {
+                    continue;
+                }
+
+                DB::table('role_permissions')->insertOrIgnore([
+                    'role_id' => $roleId,
+                    'permission_id' => $permissionId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        }
+    }
+
+    public function down(): void
+    {
+        $portalId = DB::table('portals')->where('code', 'RESELLER')->value('id');
+
+        if (! $portalId) {
+            return;
+        }
+
+        $slugs = array_column($this->permissions, 4);
+
+        $permissionIds = DB::table('permissions')
+            ->where('portal_id', $portalId)
+            ->whereIn('slug', $slugs)
+            ->pluck('id');
+
+        if ($permissionIds->isEmpty()) {
+            return;
+        }
+
+        DB::table('role_permissions')->whereIn('permission_id', $permissionIds)->delete();
+        DB::table('permissions')->whereIn('id', $permissionIds)->delete();
+    }
+};

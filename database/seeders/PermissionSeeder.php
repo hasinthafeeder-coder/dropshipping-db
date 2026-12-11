@@ -35,6 +35,7 @@ class PermissionSeeder extends Seeder
                         ['Suspend Resellers', 'resellers.suspend'],
                         ['Update Reseller Financial Settings', 'resellers.financial.update'],
                         ['Update Introducer Bonus Target Exception', 'resellers.introducer_bonus_exception.update'],
+                        ['Review Monthly Target Fine Receipts', 'resellers.monthly_target_fine.review'],
                         ['Update Reseller Markets', 'resellers.markets.update'],
                         ['Assign Reseller Suppliers', 'resellers.suppliers.assign'],
                     ],
@@ -86,6 +87,19 @@ class PermissionSeeder extends Seeder
                     'permissions' => [
                         ['View Permissions', 'permissions.view'],
                         ['Update Permissions', 'permissions.update'],
+                    ],
+                ],
+
+                [
+                    'module' => 'Employees',
+                    'group' => 'Employee Management',
+                    'permissions' => [
+                        ['View Employees', 'employees.view'],
+                        ['Create Employees', 'employees.create'],
+                        ['Update Employees', 'employees.update'],
+                        ['Activate Employees', 'employees.activate'],
+                        ['Deactivate Employees', 'employees.deactivate'],
+                        ['Update Employee Permissions', 'employees.permissions.update'],
                     ],
                 ],
 
@@ -312,6 +326,27 @@ class PermissionSeeder extends Seeder
                     'group' => 'Dashboard',
                     'permissions' => [
                         ['View Dashboard', 'dashboard.view'],
+                    ],
+                ],
+
+                [
+                    'module' => 'Finance',
+                    'group' => 'Financial Overview',
+                    'permissions' => [
+                        ['View Financial Overview', 'finance.overview.view'],
+                    ],
+                ],
+
+                [
+                    'module' => 'Employees',
+                    'group' => 'Employee Management',
+                    'permissions' => [
+                        ['View Employees', 'employees.view'],
+                        ['Create Employees', 'employees.create'],
+                        ['Update Employees', 'employees.update'],
+                        ['Activate Employees', 'employees.activate'],
+                        ['Deactivate Employees', 'employees.deactivate'],
+                        ['Update Employee Permissions', 'employees.permissions.update'],
                     ],
                 ],
 

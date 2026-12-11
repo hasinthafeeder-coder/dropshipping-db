@@ -28,6 +28,12 @@ class RoleSeeder extends Seeder
                 'slug' => 'manager',
                 'description' => 'Administrative management.',
             ],
+            [
+                'portal' => 'ADMIN',
+                'name' => 'Admin Employee',
+                'slug' => 'employee',
+                'description' => 'Standard employee role for Admin portal staff.',
+            ],
 
             // Reseller Portal
             [
@@ -73,6 +79,12 @@ class RoleSeeder extends Seeder
                 'name' => 'Staff',
                 'slug' => 'staff',
                 'description' => 'Company staff.',
+            ],
+            [
+                'portal' => 'SUPPLIER',
+                'name' => 'Employee',
+                'slug' => 'employee',
+                'description' => 'Standard employee role for supplier company staff.',
             ],
 
         ];

@@ -96,6 +96,14 @@ class RolePermissionSeeder extends Seeder
 
             // Read-only financial overview. No settlement or payment actions.
             'finance.overview.view',
+
+            // Employee management for Admin managers.
+            'employees.view',
+            'employees.create',
+            'employees.update',
+            'employees.activate',
+            'employees.deactivate',
+            'employees.permissions.update',
         ]);
 
         /*
@@ -153,6 +161,13 @@ class RolePermissionSeeder extends Seeder
         */
         $this->syncPermissions('SUPPLIER', 'owner', [
             'dashboard.view',
+            'finance.overview.view',
+            'employees.view',
+            'employees.create',
+            'employees.update',
+            'employees.activate',
+            'employees.deactivate',
+            'employees.permissions.update',
             'products.view',
             'products.create',
             'products.update',
@@ -170,6 +185,17 @@ class RolePermissionSeeder extends Seeder
             'orders.return',
             'orders.cancel',
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin / Supplier Employee
+        |
+        | Empty defaults. Operational access is granted only via user_permissions
+        | overrides by an authorized manager / owner / Super Admin.
+        |--------------------------------------------------------------------------
+        */
+        $this->syncPermissions('ADMIN', 'employee', []);
+        $this->syncPermissions('SUPPLIER', 'employee', []);
     }
 
     protected function syncPermissions(
