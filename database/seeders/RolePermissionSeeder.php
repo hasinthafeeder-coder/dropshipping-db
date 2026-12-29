@@ -8,6 +8,15 @@ use Feeder\Core\Models\Permission;
 
 class RolePermissionSeeder extends Seeder
 {
+    /**
+     * ADMIN permissions never auto-granted to the super-admin role. Grants the
+     * role already holds are kept, so re-seeding does not revoke them.
+     */
+    private const SUPER_ADMIN_MANUAL_GRANT_PERMISSIONS = [
+        'reports.view',
+        'reports.delivery-services',
+    ];
+
     public function run(): void
     {
         /*
@@ -18,9 +27,13 @@ class RolePermissionSeeder extends Seeder
         $this->syncPermissions(
             'ADMIN',
             'super-admin',
-            Permission::whereHas('portal', fn($q) => $q->where('code', 'ADMIN'))
-                ->pluck('id')
-                ->toArray()
+            array_values(array_unique(array_merge(
+                Permission::whereHas('portal', fn($q) => $q->where('code', 'ADMIN'))
+                    ->whereNotIn('slug', self::SUPER_ADMIN_MANUAL_GRANT_PERMISSIONS)
+                    ->pluck('id')
+                    ->toArray(),
+                $this->existingGrantIds('ADMIN', 'super-admin', self::SUPER_ADMIN_MANUAL_GRANT_PERMISSIONS)
+            )))
         );
 
         /*
@@ -226,5 +239,25 @@ class RolePermissionSeeder extends Seeder
 
         app(\Feeder\Core\Authorization\Services\RolePermissionService::class)
             ->sync($role, $permissionIds);
+    }
+
+    /**
+     * @param  list<string>  $slugs
+     * @return list<int>
+     */
+    protected function existingGrantIds(string $portalCode, string $roleSlug, array $slugs): array
+    {
+        $role = Role::where('slug', $roleSlug)
+            ->whereHas('portal', fn($q) => $q->where('code', $portalCode))
+            ->first();
+
+        if (!$role) {
+            return [];
+        }
+
+        return $role->permissions()
+            ->whereIn('permissions.slug', $slugs)
+            ->pluck('permissions.id')
+            ->all();
     }
 }

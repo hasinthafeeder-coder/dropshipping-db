@@ -249,6 +249,18 @@ class PermissionSeeder extends Seeder
                     ],
                 ],
 
+                // Also registered by migration 2026_12_25_120000 with fixed uuid markers.
+                // Running this seeder replaces those uuids, after which that migration's
+                // down() no longer recognizes these rows and leaves them in place.
+                [
+                    'module' => 'Reports',
+                    'group' => 'Report & Analytics',
+                    'permissions' => [
+                        ['View Reports', 'reports.view'],
+                        ['View Delivery Services Report', 'reports.delivery-services'],
+                    ],
+                ],
+
             ],
 
             'RESELLER' => [
