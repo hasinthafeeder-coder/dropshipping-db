@@ -94,6 +94,19 @@ class SupplierFulfillmentFoundationTest extends TestCase
         $this->assertTrue($freshIds->contains($context['order']->id));
     }
 
+    public function test_confirmed_reorder_order_is_fresh_eligible(): void
+    {
+        $context = $this->makeConfirmedOrderContext(orderType: OrderType::REORDER);
+
+        $this->assertSame(OrderType::REORDER, $context['order']->order_type);
+        $this->assertTrue(
+            $this->queryService->isFreshEligible($context['order'], $context['supplier']->id)
+        );
+
+        $freshIds = $this->queryService->freshOrders($context['supplier']->id)->pluck('id');
+        $this->assertTrue($freshIds->contains($context['order']->id));
+    }
+
     public function test_exchange_order_is_not_fresh_eligible(): void
     {
         $context = $this->makeConfirmedOrderContext(orderType: OrderType::EXCHANGE);
