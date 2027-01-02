@@ -46,7 +46,7 @@ return new class extends Migration
                 $table->unsignedBigInteger('reseller_company_id');
                 $table->string('rank_code', 40);
                 $table->timestamp('qualified_at')->nullable();
-                $table->timestamp('awarded_at');
+                $table->timestamp('awarded_at')->useCurrent();
                 $table->timestamp('acknowledged_at')->nullable();
                 $table->unsignedBigInteger('acknowledged_by')->nullable();
                 $table->timestamps();
